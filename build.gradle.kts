@@ -22,6 +22,14 @@ tasks.withType<Test> {
     }
 }
 
+// Heroku's buildpacks, classic and CNB, run `stage` by default: it builds for production.
+vaadin { productionMode = gradle.startParameter.taskNames.contains("stage") }
+tasks.register("stage") {
+    group = "build"  // heroku/gradle lists tasks without --all, and sees only grouped ones
+    description = "Builds the app for production, as Heroku's buildpacks expect"
+    dependsOn("installDist")
+}
+
 dependencies {
     // Karibu-DSL dependency
     implementation(libs.karibu.dsl)

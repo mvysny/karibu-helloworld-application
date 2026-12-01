@@ -41,9 +41,9 @@ Versions live in `gradle/libs.versions.toml` (Gradle version catalog). Notable p
 
 ### Deployment on Shepherd2 (Heroku buildpacks)
 
-Shepherd2 builds with herokuish, not with this repo's `Dockerfile`, so four one-line files in the project root carry the whole deployment config — deploying needs nothing but the buildpack name, no per-app settings on the box.
+Shepherd2 builds with Heroku's buildpacks (herokuish's classic ones, or Cloud Native Buildpacks), not with this repo's `Dockerfile`, so the `stage` task and three one-line files in the project root carry the whole deployment config — no `.env`, no per-app settings on the box.
 
-- **`.env`** — `GRADLE_TASK=clean installDist -Pvaadin.productionMode`. `installDist` rather than `build`: it leaves a runnable start script under `build/install/`, where `build` leaves only a tar that nothing unpacks, and it skips the tests so they don't stand between a commit and a deploy.
+- **The `stage` task in `build.gradle.kts`** — both Heroku Gradle buildpacks, classic and CNB, run `./gradlew stage` when the project has one. `productionMode` is keyed on that task name, so the buildpack's build is a production build while a developer's own `./gradlew run` stays in development mode; `-Pvaadin.productionMode` still wins, which keeps the `Dockerfile`'s build a production one. It needs `group = "build"`: the CNB buildpack lists tasks without `--all` and sees only grouped ones. It builds `installDist` rather than `build`: that leaves a runnable start script under `build/install/`, where `build` leaves only a tar that nothing unpacks, and it skips the tests so they don't stand between a commit and a deploy.
 - **`system.properties`** — `java.runtime.version=21`. Without it the buildpack installs the newest LTS (currently 25).
 - **`settings.gradle.kts`** — pins `rootProject.name`, which otherwise follows whatever directory Gradle builds in (`/tmp/build` on the builder) and drags the install path along with it.
 - **`Procfile`** — the `web:` process. Its line is exec'd without a shell, hence the `env` prefix; Vaadin Boot reads `SERVER_PORT`, not `PORT`.
