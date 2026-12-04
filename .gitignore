@@ -20,3 +20,4 @@ kls_database.db
 .claude/settings.local.json
 .playwright-mcp/
 
+src/main/bundles
